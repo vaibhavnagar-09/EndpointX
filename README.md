@@ -265,11 +265,3 @@ I used **CodeZero** to review code quality and documentation gaps across the rep
 ![CodeZero Code Quality - Concrete Execution Steps](docs/screenshots/codezero-quality-3.jpg)
 
 ![CodeZero Code Quality - Expected Benefits and Next Steps](docs/screenshots/codezero-quality-4.jpg)
-
----
-
-## Known Limitations
-
-- `node-cron` runs inside the single Express server process. Multiple server instances would run duplicate checks, and stopping/sleeping the server leaves gaps in the Health Timeline.
-- Does not support GraphQL, gRPC, WebSockets, or file uploads yet.
-- Environment Management (Dev / Staging / Production variables) is left for future improvement.
