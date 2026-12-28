@@ -1,0 +1,181 @@
+{
+  "info": {
+    "name": "EndpointX API",
+    "description": "Postman collection for testing Authentication, SSRF-Safe API Execution, Collections, Saved Requests, History, Monitoring, and Analytics.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api/v1" },
+    { "key": "collectionId", "value": "" },
+    { "key": "requestId", "value": "" },
+    { "key": "monitorId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health"
+      }
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Test Developer\",\n  \"email\": \"tester@endpointx.dev\",\n  \"password\": \"StrongPass1\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/register"
+          }
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"tester@endpointx.dev\",\n  \"password\": \"StrongPass1\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Get Me",
+          "request": { "method": "GET", "url": "{{baseUrl}}/auth/me" }
+        },
+        {
+          "name": "Logout",
+          "request": { "method": "POST", "url": "{{baseUrl}}/auth/logout" }
+        }
+      ]
+    },
+    {
+      "name": "Execute (SSRF-Hardened)",
+      "item": [
+        {
+          "name": "Execute GET (Public API)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"method\": \"GET\",\n  \"url\": \"https://jsonplaceholder.typicode.com/posts/1\",\n  \"headers\": [{ \"key\": \"Authorization\", \"value\": \"Bearer secret-demo-token\", \"enabled\": true }]\n}"
+            },
+            "url": "{{baseUrl}}/execute"
+          }
+        },
+        {
+          "name": "Execute POST (JSON)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"method\": \"POST\",\n  \"url\": \"https://jsonplaceholder.typicode.com/posts\",\n  \"body\": \"{\\\"title\\\": \\\"EndpointX\\\", \\\"body\\\": \\\"Test\\\", \\\"userId\\\": 1}\"\n}"
+            },
+            "url": "{{baseUrl}}/execute"
+          }
+        },
+        {
+          "name": "SSRF Block Test (localhost)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"method\": \"GET\",\n  \"url\": \"http://127.0.0.1:5000/api/v1/health\"\n}"
+            },
+            "url": "{{baseUrl}}/execute"
+          }
+        },
+        {
+          "name": "SSRF Block Test (Cloud Metadata)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"method\": \"GET\",\n  \"url\": \"http://169.254.169.254/latest/meta-data/\"\n}"
+            },
+            "url": "{{baseUrl}}/execute"
+          }
+        },
+        {
+          "name": "Protocol Block Test (ftp://)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"method\": \"GET\",\n  \"url\": \"ftp://example.com/file\"\n}"
+            },
+            "url": "{{baseUrl}}/execute"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Collections",
+      "item": [
+        { "name": "List Collections", "request": { "method": "GET", "url": "{{baseUrl}}/collections" } },
+        {
+          "name": "Create Collection",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Core APIs\",\n  \"description\": \"Sample test collection\",\n  \"color\": \"#6366F1\"\n}" },
+            "url": "{{baseUrl}}/collections"
+          }
+        },
+        {
+          "name": "Delete Collection",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/collections/{{collectionId}}" }
+        }
+      ]
+    },
+    {
+      "name": "History",
+      "item": [
+        { "name": "List History", "request": { "method": "GET", "url": "{{baseUrl}}/history?page=1&limit=10" } },
+        { "name": "Clear History", "request": { "method": "DELETE", "url": "{{baseUrl}}/history" } }
+      ]
+    },
+    {
+      "name": "Monitoring",
+      "item": [
+        { "name": "List Monitors", "request": { "method": "GET", "url": "{{baseUrl}}/monitors" } },
+        {
+          "name": "Create Monitor",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"JSONPlaceholder Health\",\n  \"url\": \"https://jsonplaceholder.typicode.com/posts/1\",\n  \"method\": \"GET\",\n  \"intervalMinutes\": 5,\n  \"slowThresholdMs\": 1000,\n  \"expectedStatusCodes\": [200]\n}"
+            },
+            "url": "{{baseUrl}}/monitors"
+          }
+        },
+        { "name": "Run Monitor Now", "request": { "method": "POST", "url": "{{baseUrl}}/monitors/{{monitorId}}/run" } },
+        { "name": "Pause Monitor", "request": { "method": "POST", "url": "{{baseUrl}}/monitors/{{monitorId}}/pause" } },
+        { "name": "Resume Monitor", "request": { "method": "POST", "url": "{{baseUrl}}/monitors/{{monitorId}}/resume" } },
+        { "name": "Get Monitor Checks", "request": { "method": "GET", "url": "{{baseUrl}}/monitors/{{monitorId}}/checks?range=24h" } }
+      ]
+    },
+    {
+      "name": "Analytics",
+      "item": [
+        { "name": "Overview", "request": { "method": "GET", "url": "{{baseUrl}}/analytics/overview" } },
+        { "name": "Trends (7d)", "request": { "method": "GET", "url": "{{baseUrl}}/analytics/trends?range=7d" } },
+        { "name": "Comparison (7d)", "request": { "method": "GET", "url": "{{baseUrl}}/analytics/comparison?range=7d" } },
+        { "name": "Insights", "request": { "method": "GET", "url": "{{baseUrl}}/analytics/insights" } }
+      ]
+    }
+  ]
+}

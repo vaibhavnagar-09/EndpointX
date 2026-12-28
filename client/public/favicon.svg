@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none">
+  <defs>
+    <linearGradient id="epx-cosmic" x1="2" y1="2" x2="38" y2="38" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#212A31" />
+      <stop offset="52%" stop-color="#2E3944" />
+      <stop offset="100%" stop-color="#124E66" />
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="36" height="36" rx="11" fill="url(#epx-cosmic)" />
+  <path d="M11 20a9 9 0 0 1 9-9" stroke="#748D92" stroke-width="2" stroke-linecap="round" />
+  <path d="M29 20a9 9 0 0 1-9 9" stroke="#D3D9D4" stroke-width="2" stroke-linecap="round" opacity="0.85" />
+  <path d="M14.2 14.2l11.6 11.6M25.8 14.2L14.2 25.8" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" />
+  <circle cx="20" cy="20" r="2.7" fill="#D3D9D4" />
+</svg>
