@@ -192,18 +192,79 @@ For manual testing, import `docs/EndpointX.postman_collection.json` into Postman
 
 ---
 
-## AI Development Experience (Code0 / CodeZero)
+## CodeZero
 
-During development in VS Code, I used **Code0 (CodeZero by Frigga Labs)** with its **Understand → Plan → Build** workflow alongside manual review and testing:
+### 1. Architecture Analysis
 
-1. **Understand** — Asked Code0 to read the project structure, routes, and services before making changes so new code matched the existing setup.
-2. **Plan** — Reviewed the proposed implementation steps and file changes before approving edits.
-3. **Build & Verify** — Applied changes module by module (authentication, SSRF-safe request execution, collections/history, cron monitoring, analytics, and UI), checked the generated code manually, and tested endpoints with Postman, the browser, and `node server/scripts/verifyCore.mjs`.
+I ran **CodeZero** (`Analyze EndpointX project architecture`) inside VS Code to review the entire codebase. It inspected the frontend (`client/src/`), backend (`server/`), Mongoose models, middleware, and services, and saved its full report in `ANALYSIS_SUMMARY.md`.
 
-*Note: Keep your actual prompts and observations from your own Code0 sessions below (replace with your real notes before final submission):*
-- **What Code0 helped with most:** _(add your real example here, e.g., understanding backend flow, planning a feature, spotting edge cases)_
-- **What I adjusted or fixed manually:** _(add your real example here, e.g., MongoDB Atlas IP error handling, large response streaming preview, UI theme/colors)_
-- **What I learned:** _(add a short personal takeaway from building and debugging the project)_
+**Key takeaways from the analysis:**
+- **Strengths noted:** Clear 3-tier MERN structure, strong SSRF protection (hostname checks, IP range blocking, DNS pinning), `httpOnly` JWT cookies, Zod validation, tiered rate limiting, and monitoring with reliability scoring.
+- **Issues / improvements suggested:** Single-process `node-cron` limitation on multi-instance deploys, SSRF DNS validation edge cases, stress-testing the `inFlightChecks` Set under high load, adding a refresh token flow, and moving hardcoded values (like the 30-day TTL and score thresholds) to environment variables.
+
+![CodeZero Architecture Analysis - Overview and Flows](docs/screenshots/codezero-analysis-1.jpg)
+
+![CodeZero Architecture Analysis - Security and Recommendations](docs/screenshots/codezero-analysis-2.jpg)
+
+![CodeZero Architecture Analysis - Files Analyzed and Summary](docs/screenshots/codezero-analysis-3.jpg)
+
+### 2. EndpointX API-Testing Request Workflow
+
+I also used **CodeZero** to trace the full end-to-end request flow from the React UI to the backend proxy, database logging, and back to the browser.
+
+**Key takeaways from the workflow review:**
+- Traced all 13 steps from `WorkspacePage.jsx` → `requestService.js` → `POST /api/v1/execute` → `executeController.js` → `httpExecutor.js` / `ssrfGuard.js` → `RequestHistory` → UI response.
+- Flagged potential areas to tighten (timeout edge case, redirect/DNS edge cases, stream cleanup, client body-size check, verifying `savedRequestId` ownership before saving history, and confirming MongoDB TTL indexes are active).
+
+![CodeZero API-Testing Request Workflow - Steps and Elements](docs/screenshots/codezero-workflow-1.jpg)
+
+![CodeZero API-Testing Request Workflow - Potential Bugs and Summary](docs/screenshots/codezero-workflow-2.jpg)
+
+### 3. Security Review – EndpointX
+
+I ran a security review with **CodeZero** to check authentication, authorization, SSRF guards, timeouts, sensitive data handling, and rate limits across the backend.
+
+**Key takeaways from the security review:**
+- Checked 7 areas: JWT authentication, password hashing, authorization/data isolation, URL/SSRF validation, request timeouts, response size limits & sensitive data, and CORS/rate-limiting/errors.
+- Built a prioritized plan topped by JWT secret rotation & token revocation (`tokenVersion`), verifying `savedRequestId` ownership in `executeController.js`, tightening request body/response redaction, CSRF protection, SSRF hardening, and timeout refinement.
+
+![CodeZero Security Review - Auth, Access Control and SSRF](docs/screenshots/codezero-security-1.jpg)
+
+![CodeZero Security Review - Timeouts, Sensitive Data and Observations](docs/screenshots/codezero-security-2.jpg)
+
+![CodeZero Security Review - Prioritized Plan and Timeline](docs/screenshots/codezero-security-3.jpg)
+
+### 4. Missing Tests & Testing Plan for EndpointX
+
+I used **CodeZero** to review what automated tests are missing and prepare a practical testing plan covering authentication, collections, API execution, request history, and uptime monitoring.
+
+**Key takeaways from the testing review:**
+- Noted that the project currently uses manual Postman testing and the `server/scripts/verifyCore.mjs` script (no Jest/Vitest runner or CI pipeline yet).
+- Outlined positive, negative, and edge-case tests across auth, collections, execute, history, and monitoring.
+- Suggested small first steps like adding `supertest` integration tests, mocking external HTTP calls with `nock`, and using `mongodb-memory-server` for database tests.
+
+![CodeZero Testing Plan - Auth, Collections and API Execution](docs/screenshots/codezero-testing-1.jpg)
+
+![CodeZero Testing Plan - History, Monitoring and Gaps](docs/screenshots/codezero-testing-2.jpg)
+
+![CodeZero Testing Plan - Recommended Setup and Test Files](docs/screenshots/codezero-testing-3.jpg)
+
+### 5. Code Quality and Documentation
+
+I used **CodeZero** to review code quality and documentation gaps across the repository and suggest a step-by-step improvement plan.
+
+**Key takeaways from the code quality review:**
+- Checked areas such as naming clarity, duplicated logic, error handling consistency, validation, dependencies, testability hooks, and docs.
+- Suggested a 4-phase plan: clean-up & consolidation, architecture docs, testability/CI setup, and final polish with linting and a full test run.
+- Outlined concrete steps (with effort estimates and success criteria) to improve onboarding, maintainability, and reliability.
+
+![CodeZero Code Quality - Findings and Phase 1 Plan](docs/screenshots/codezero-quality-1.jpg)
+
+![CodeZero Code Quality - Documentation, CI and Polish Phases](docs/screenshots/codezero-quality-2.jpg)
+
+![CodeZero Code Quality - Concrete Execution Steps](docs/screenshots/codezero-quality-3.jpg)
+
+![CodeZero Code Quality - Expected Benefits and Next Steps](docs/screenshots/codezero-quality-4.jpg)
 
 ---
 
